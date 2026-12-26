@@ -4,6 +4,8 @@ YURI ODAGIRI · Preprint · December 26, 2026
 
 [Project repository](https://github.com/ixixi/polynomial-degree-gaps) · [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean entry point](PolynomialDegreeGaps.lean)
 
+[Version DOI 10.5281/zenodo.25648257](https://doi.org/10.5281/zenodo.25648257) · The preprint and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
 The same degree gap answers two questions. How much degree can a polynomial have if its samples are small integers? When does a high-order difference equation force an integer sequence to repeat?
 
 ## Polynomial degree
