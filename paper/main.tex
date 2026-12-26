@@ -1,0 +1,930 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype}
+\usepackage[hmargin=27mm,vmargin=24mm]{geometry}
+\usepackage{xcolor,tikz,booktabs}
+\definecolor{ink}{HTML}{16476B}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+
+\newcommand{\PaperTitle}{Polynomial Degree Gaps and a Sharp Periodicity Threshold for Integer Sequences}
+\newcommand{\VersionDate}{December 26, 2026}
+\hypersetup{pdftitle={\PaperTitle},pdfauthor={YURI ODAGIRI},pdfsubject={Preprint}}
+\title{\bfseries \PaperTitle}
+\author{\href{https://orcid.org/0009-0001-2250-1784}{YURI ODAGIRI}}
+\date{Preprint \enspace$\cdot$\enspace \VersionDate}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\allowdisplaybreaks[1]
+
+\begin{document}
+\maketitle
+\vspace{-1em}
+\begin{abstract}
+Let a polynomial of degree \(k\le N\) take integer values of absolute
+value at most \(MN^\gamma\) at \(0,\ldots,N\). For fixed \(M>0\) and
+\(\gamma\ge0\), either \(k\le\lfloor\gamma\rfloor\) or
+\(N-k=O_\gamma(N\log\log N/\log N)\) for all sufficiently large \(N\).
+Binomial polynomials realize both alternatives with \(M=1\).
+We prove an explicit bound for variable heights by turning divisibility
+at nearby strides into a finite recurrence. Two applications of the
+same adjugate eliminate the integer quotients.
+
+The degree gap also determines when a finite difference equation
+forces periodicity. Fix \(0<\rho<1\), let \(s\ge1\) and \(a\ge2\)
+be integers with \(sa\le(1-\rho)N\), and take \(N/s\) sufficiently
+large in terms of \(\rho\). For integer sequences \(c_0,\ldots,c_N\)
+bounded in absolute value by an integer \(B\ge0\), vanishing \(a\)-th
+differences of stride \(s\) force period \(s\) precisely when
+\(N+1\ge s(2B+2)\). The proofs are formalized in Lean~4.
+\end{abstract}
+
+\section{Degree and periodicity on a finite interval}
+\label{sec:intro}
+
+How large can the degree of \(P\in\mathbb C[X]\) be if its values at
+\(0,\ldots,N\) belong to a short interval of integers? We call the
+largest absolute sample its \emph{height}. Both \(P\) and the height
+bound may vary with \(N\), and we impose no arithmetic condition on
+the coefficients or on values outside the interval. We write \(\log\)
+for the natural logarithm.
+
+\begin{theorem}[Uniform degree gap]\label{thm:gap}
+Let \(N,B\) be positive integers with \(L=\log N\ge128\).
+Suppose \(P\ne0\) has degree \(k\le N\), and
+\[
+ P(j)\in\mathbb Z,\qquad |P(j)|\le B \qquad(0\le j\le N).
+\]
+With \(A=(\log B)/L\), at least one of the following inequalities holds.
+\begin{equation}\label{eq:gap}
+ k\le\frac{\log B}{L-8\log L}
+ \qquad\text{or}\qquad
+ k\ge N-264192(1+A)\frac{N\log L}{L}.
+\end{equation}
+\end{theorem}
+
+The constant \(264192=129\cdot1024\cdot2\) comes from the parameter
+choices in Lemma~\ref{lem:parameters}. We chose them to give an explicit
+starting point and did not optimize the constant. Even for \(L\ge128\),
+the second lower bound can be nonpositive, in which case \eqref{eq:gap}
+excludes no degrees.
+
+\begin{corollary}[Fixed powers]\label{cor:fixed}
+Fix \(M>0\) and \(\gamma\ge0\), and put \(g=\lfloor\gamma\rfloor\).
+For all sufficiently large \(N\), a polynomial of degree \(k\le N\)
+with integer samples of absolute value at most \(MN^\gamma\) satisfies
+\begin{equation}\label{eq:fixed}
+ k\le g\qquad\text{or}\qquad
+ k\ge N-264192(g+2)\frac{N\log\log N}{\log N}.
+\end{equation}
+The zero polynomial may be included by assigning it degree zero.
+\end{corollary}
+
+\begin{example}[Both alternatives occur]\label{ex:sharp}\label{ex:high}
+Write \(b_r(X)=\binom Xr=X(X-1)\cdots(X-r+1)/r!\), with \(b_0=1\).
+For integers \(0\le g\le N\), the degrees of \(b_g\) and \(b_{N-g}\)
+are \(g\) and \(N-g\), yet their integer samples have the same maximum.
+For \(0\le j\le N\),
+\[
+ 0\le b_g(j)\le\binom Ng,\qquad
+ 0\le b_{N-g}(j)\le\binom N{N-g}=\binom Ng\le N^g ,
+\]
+by monotonicity in the top argument, with both maxima attained at \(N\).
+
+Now fix \(\gamma\ge0\) and take \(g=\lfloor\gamma\rfloor\).
+For \(N\ge\max\{1,g\}\), both polynomials meet the height bound with
+\(M=1\), since \(N^g\le N^\gamma\). For large \(N\), the high
+threshold in \eqref{eq:fixed} exceeds \(g\), since
+\(\log\log N/\log N\to0\). Thus \(b_g\) attains the low endpoint
+and \(b_{N-g}\), of degree greater than \(g\), must lie in the high
+range. Its deficit is just \(g\). This example does not determine the
+order of the largest possible deficit in that range.
+\end{example}
+
+\paragraph{When does a difference equation force a period?}
+For an integer sequence \(c_0,\ldots,c_N\) put
+\((\Delta_s c)_i=c_{i+s}-c_i\). We require \(\Delta_s^a c=0\) at
+every start \(i\ge0\) with \(i+sa\le N\). We say \(c\) has period
+\(s\) if \(\Delta_s c=0\), allowing a smaller period. The question
+is whether a bound on the entries forces this first difference to
+vanish even when the given order \(a\) is large.
+
+\begin{theorem}[Sharp periodicity threshold]\label{thm:period}\label{cor:smallperiod}
+Fix \(0<\rho<1\). Let \(N,s,a\) be positive integers with
+\(sa\le(1-\rho)N\) and \(N/s\) sufficiently large in terms of \(\rho\).
+For every integer \(B\ge0\), the following are equivalent.
+\begin{enumerate}
+\item Every integer sequence \(c_0,\ldots,c_N\) with
+\(\max_i|c_i|\le B\) and \(\Delta_s^a c=0\) has period \(s\).
+\item Either \(a=1\) or \(N+1\ge s(2B+2)\).
+\end{enumerate}
+\end{theorem}
+
+For \(a\ge2\), the count asks for at least \(2B+2\) samples in
+each residue class modulo \(s\). Under this condition the degree
+gap reduces the sequence on each class to an affine function.
+A nonconstant integer arithmetic progression in \([-B,B]\) can have
+at most \(2B+1\) terms. If the count fails, we can place a progression
+of step one on the last class and zeros elsewhere. Section~\ref{sec:progressions}
+proves this criterion as an application of a more general bound
+on the polynomial degree in each residue class.
+
+\paragraph{Comparison with earlier degree bounds.}\label{par:comparison}
+Von zur Gathen and Roche~\cite{GR} studied real polynomials taking
+exactly two values. In this setting Sun and Wang~\cite[Theorem~1.2]{SW}
+obtain a smaller degree deficit, \(O(N^{1/3}(\log N)^{2/3})\),
+for nonconstant symmetric Boolean functions.
+
+Cohen, Shpilka and Tal~\cite[Theorems~1 and~2]{CST} study rational
+polynomials of degree at most \(N\) with samples in
+\(\{0,\ldots,m\}\). To pass to a height bound \(B\), one may subtract
+\(b+B\) from a polynomial with samples in any integer interval
+\([b,b+2B]\). This preserves the degree with our convention for constants.
+For fixed \(\epsilon>0\) and sufficiently
+large \(N\) depending on \(\epsilon\), their first theorem gives
+degree at most one or at least \(N-4N/\log_2\log_2 N\) when
+\(m\le N^{1.475-\epsilon}\). The case \(m=N\) already suffices for
+the periodicity implication of Theorem~\ref{thm:period}, as we
+explain in Section~\ref{sec:progressions}.
+
+For sufficiently large \(N\), their second theorem allows integers
+\[
+ 1\le d\le 2N/15,\qquad
+ m\le\left\lfloor\frac{1}{\sqrt{7d}}
+     \left(\frac{N-d}{2d}\right)^d\right\rfloor .
+\]
+It gives degree at most \(d-1\) or, for fixed \(d\), at least
+\(N/3-O_d(\log N)\). To compare on the same range \(m\le MN^\gamma\),
+take \(d=\lfloor\gamma\rfloor+1\). The displayed conditions hold
+eventually, since \(d>\gamma\) and \((N-d)/(2d)\ge N/(4d)\) for
+\(N\ge2d\). Corollary~\ref{cor:fixed} keeps the cutoff \(d-1\) and
+gives \(N-O_\gamma(N\log\log N/\log N)\) on the high side for every
+fixed \(\gamma\ge0\). Theorem~\ref{thm:gap} also tracks the dependence
+on the height when its growth exponent varies.
+
+For comparison with the constant deficit in Example~\ref{ex:high},
+Cohen, Shpilka and Tal~\cite[Theorem~4]{CST} also construct, for
+each fixed positive integer \(d\) and sufficiently large \(N\),
+examples of height \(O_d(N^{d+1/2})\) with \(k>2d\) and deficit
+at least a constant times \(\log N\).
+
+\paragraph{Strategy.}
+For a prime stride \(r\) and order \(d\) with \(rd>k\), a difference
+of order \(d\) is divisible by \(r\). By itself that observation need
+not imply vanishing, since the height may far exceed \(r\).
+We use many strides in one short interval and eliminate their
+quotients simultaneously. The central result,
+Theorem~\ref{thm:short}, applies to arbitrary integer sequences and
+arbitrary nonzero integer weights. The prime strides enter only in
+its application to polynomials. In the reverse direction, Newton
+interpolation converts a difference equation into a degree bound,
+bringing the gap back into play in Theorem~\ref{thm:period}.
+
+\section{Differences and the finite window}\label{sec:differences}
+
+Write \(c_i=P(i)\) for the integer samples. We may extend any finite
+sequence arbitrarily to the right. Let \(E\) be the forward shift
+and \(\Delta_h=E^h-1\). For a polynomial \(Q=\sum_j q_jX^j\) we use
+\[
+ (Q(E)c)_i=\sum_{j=0}^{\deg Q}q_j c_{i+j}.
+\]
+The zero polynomial acts as zero. We use a relation on a finite
+interval only where all the entries it requires are available.
+In particular, applying a symbol of degree at most \(a\) to a
+relation valid up to \(W\) is safe at each \(t\) with \(t+a\le W\).
+The evaluation \(Q\mapsto Q(E)\) respects sums and products.
+
+\begin{lemma}[Locality]\label{lem:locality}\label{lem:weights}
+For an integer sequence and \(i+hd\le N\) the value
+\[
+ (\Delta_h^d c)_i=\sum_{j=0}^d a_j c_{i+hj},\qquad
+ a_j=(-1)^{d-j}\binom dj ,
+\]
+is independent of the extension. All \(a_j\) are nonzero.
+If \(|c_j|\le B\) on the window, then
+\(|(\Delta_h^d c)_i|\le2^d B\).
+\end{lemma}
+\begin{proof}
+The binomial expansion uses only indices between \(i\) and \(i+hd\).
+Each binomial coefficient is positive. The bound follows by induction
+since taking one difference at most doubles the previous bound.
+\end{proof}
+
+\begin{theorem}[Prime stride]\label{thm:window-congruence}
+For a prime \(r\), an integer sequence and \(i+rd\le N\),
+\[
+ (\Delta_r^d c)_i\equiv(\Delta_1^{rd}c)_i\pmod r.
+\]
+\end{theorem}
+\begin{proof}
+In \(\mathbb F_r[X]\) we have
+\((X^r-1)^d=(X-1)^{rd}\). Evaluate at \(E\) on any extension
+of the reduced sequence. Reduction commutes with differences, and
+Lemma~\ref{lem:locality} includes the right endpoint \(i+rd=N\).
+\end{proof}
+
+\begin{corollary}\label{cor:stride}
+If \(c\) consists of integer samples of a degree \(k\) polynomial,
+then \(r\mid(\Delta_r^d c)_i\) whenever \(r\) is prime,
+\(i+rd\le N\) and \(k<rd\).
+\end{corollary}
+\begin{proof}
+The unit difference of order \(rd\) vanishes on the polynomial.
+\end{proof}
+\begin{example}\label{ex:boundary}
+For \(P=b_2\), \(N=r=2\), \(i=0\) and \(d=1\), the stride
+difference is \(1\). Thus equality \(k=rd\) cannot be allowed.
+\end{example}
+
+\begin{lemma}[Height]\label{lem:height}
+Under the sample assumptions of Theorem~\ref{thm:gap}, without
+the logarithmic restriction, for each integer \(h\ge1\) with
+\(hk\le N\) we have \(h^k\le2^k B\).
+\end{lemma}
+\begin{proof}
+For leading coefficient \(a\ne0\), the \(k\)-th unit difference
+of \(P\) is the constant \(k!a\). Apply the same identity to
+\(P(hX)\). At zero this gives
+\((\Delta_h^k c)_0=h^k(\Delta_1^k c)_0\).
+The last factor is a nonzero integer. Use Lemma~\ref{lem:locality}.
+\end{proof}
+
+\begin{lemma}[From a recurrence to a degree bound]\label{lem:transfer}
+Let \(P\ne0\) have degree \(k\) and integer samples \(c\) on
+\([0,N]\). Suppose \(0\ne Q\in\mathbb Z[X]\), \(k+\deg Q\le N\)
+and \((Q(E)c)_i=0\) for \(0\le i\le k\). Then \(k<\deg Q\).
+\end{lemma}
+\begin{proof}
+Pass to the full sequence \(x_i=P(i)\). All \(k+1\) equations
+still hold by the length assumption. We prove the claim for any
+complex sequence whose \(k\)-th unit difference is a nonzero
+constant \(b\). Taking \(k\) differences of the equations at
+the origin gives \(Q(1)b=0\), so \(Q=(X-1)R\) with
+\(0\ne R\in\mathbb Z[X]\). This suffices for \(k=0\).
+For \(k>0\), apply induction to \(\Delta_1 x\) and \(R\) on the
+first \(k\) positions. We obtain \(k-1<\deg R\), as required.
+\end{proof}
+
+\section{A recurrence from nearby strides}\label{sec:short}
+
+Suppose that testing an integer sequence at the strides \(p+h_i\)
+gives sums divisible by \(p+h_i\). We want a short recurrence even
+when the integer quotients are too large to vanish. To separate the
+common step \(p\) from its offsets, write each shift as
+\(E^{j(p+h_i)}=E^{jh_i}E^{jp}\). The shifts \(E^{jp}\) act on the
+sequence first. Only the short shifts \(E^{jh_i}\) enter the matrix.
+Multiplying a quotient by its divisor introduces both \(p\) and
+\(h_i\), so we include successive powers of \(h_i\) among the columns.
+
+Let \(d,\ell,H\) be nonnegative integers, let \(p\) be a positive
+integer and put
+\[
+ m=(\ell+1)(d+1),\qquad D=mdH,\qquad
+ F(Y)=m\,m!\,(1+H)^{\ell(m+1)}Y .
+\]
+Choose \(m\) distinct integers \(h_i\) from \([0,H]\).
+We use the square polynomial matrix
+\begin{equation}\label{eq:matrix}
+ U_{i,(j,u)}(X)=h_i^u X^{jh_i},
+ \qquad 0\le j\le d,\quad 0\le u\le\ell ,
+ \qquad f(X)=\det U(X).
+\end{equation}
+Columns at fixed \(u\) form a \emph{layer}, with \(h_i^0=1\) even
+when \(h_i=0\). The bound \(D\) controls how far the determinant
+shifts the sequence, while \(F(Y)\) controls the size of the
+integers in the elimination.
+
+\begin{theorem}[Simultaneous stride tests]\label{thm:short}
+Let \(a_0,\ldots,a_d\) be nonzero integers. For an integer sequence
+on \([0,W+d(p+H)]\), suppose that for every \(i\) and \(0\le t\le W\)
+the sum
+\[
+ S_i(t)=\sum_{j=0}^d a_j c_{t+(p+h_i)j}
+ \quad\text{satisfies}\quad
+ p+h_i\mid S_i(t),\qquad |S_i(t)|\le Y.
+\]
+Here \(W,Y\) are nonnegative integers. Assume
+\begin{equation}\label{eq:tests}
+ F(Y)<p^{\ell+1},\qquad 2D+p\le W+1.
+\end{equation}
+Then \(Q=f^2\) is nonzero, \(\deg Q\le 2D\), and
+\[
+ (Q(E)c)_n=0\qquad(0\le n,\ n+2D\le W+dp).
+\]
+\end{theorem}
+
+The strides may be composite. Once the offsets and matrix dimensions
+are fixed, \(Q\) is independent of \(p\) and of the weights.
+
+\paragraph{Why use the adjugate twice?}
+Put \(V=\operatorname{adj}U\), \(z_i=S_i/(p+h_i)\) and
+\(T=\operatorname{diag}(h_i)\). Applying \(V(E)\) to the base
+equations leaves an offset term \(V(E)Tz\) alongside \(pV(E)z\).
+Comparing successive layers expresses the top component of
+\(V(E)T^\ell z\) as \((-p)^\ell\) times the corresponding component
+of \(y=V(E)z\). The height bound forces this integer component of
+\(y\) to have absolute value less than one. With the top layer zero,
+we can move \(T\) through \(U(E)\) by raising the layer index.
+A second application of \(V(E)\) then gives a triangular system
+for \(f(E)y\). Solving it from the top down produces the factor
+\(f(E)^2\) in the recurrence.
+
+\subsection{Why the determinant survives}
+
+\begin{lemma}\label{prop:det}
+For distinct offsets, \(f\ne0\).
+\end{lemma}
+\begin{proof}
+Suppose a nonzero row vector \(v\) of polynomials annihilates \(U\)
+on the left. Such a vector exists over \(\mathbb Z[X]\) if \(f=0\),
+by passing to the fraction field and clearing denominators.
+Let \(S\) be its support and let \(b_i,e_i\) be the leading
+coefficient and degree of \(v_i\) for \(i\in S\). For each
+\(j=0,\ldots,d\), put
+\[
+ S_j=\{i\in S: e_i+jh_i=\max_{a\in S}(e_a+jh_a)\}.
+\]
+Taking the coefficient at this maximum in the columns \((j,u)\)
+gives
+\(\sum_{i\in S_j} b_i h_i^u=0\) for every \(0\le u\le\ell\).
+Hence \(|S_j|\ge\ell+2\). Indeed, if there were at most
+\(\ell+1\) terms, we could isolate any one index \(a\) by taking
+the same weighted sum of the values of
+\(\prod_{i\in S_j\setminus\{a\}}(X-h_i)\). This contradicts
+\(b_a\ne0\).
+
+For \(j<j'\), \(i\in S_j\) and \(i'\in S_{j'}\), adding the two
+inequalities gives
+\((j'-j)(h_{i'}-h_i)\ge0\). Delete the largest offset from each
+\(S_j\). The remaining sets are pairwise disjoint and miss the
+largest offset of \(S\). Thus \(|S|\ge(d+1)(\ell+1)+1\), more
+than the number of rows.
+\end{proof}
+
+\subsection{Bounds and exact vanishing}
+
+We use both identities \(VU=UV=f I\), with each entry of a matrix
+evaluated at \(E\) acting on the sequence in the corresponding column.
+
+\begin{lemma}\label{lem:cost}
+The degree of \(f\) is at most \(D\), and each entry of \(V\)
+has degree at most \(D-dH\), with zero entries allowed.
+If an integer sequence has absolute value at most a nonnegative
+integer \(b\) from \(t\) through \(t+D\), applying an entry of
+\(V(E)\) at \(t\) gives absolute value at most \(m!(1+H)^{\ell m} b\).
+\end{lemma}
+\begin{proof}
+Each matrix entry shifts by at most \(dH\) and multiplies by a
+number of absolute value at most \((1+H)^\ell\). In a determinant
+expansion, the shifts add, the multipliers multiply and there are
+\(m!\) signed terms. For an adjugate entry one row is replaced by
+a coordinate row, saving one shift of length \(dH\) in the bound.
+\end{proof}
+
+For the proof of Theorem~\ref{thm:short}, write
+\[
+ z_i(t)=S_i(t)/(p+h_i),\qquad v_j(t)=a_j c_{t+pj},
+ \qquad T=\operatorname{diag}(h_i).
+\]
+The \(z_i\) are integers with \(p\,\lvert z_i(t)\rvert\le Y\) through \(W\).
+Give them arbitrary integer extensions. Let \(L_u v\) place \(v\)
+in layer \(u\), setting all other coordinates to zero. By
+\eqref{eq:matrix}, throughout \(0\le t\le W\),
+\begin{equation}\label{eq:rows}
+ U(E)L_u v=(pI+T)T^u z,\qquad 0\le u\le\ell.
+\end{equation}
+
+\begin{lemma}\label{lem:lift}
+Put \(y=V(E)z\). Its top layer \(y_{j,\ell}\) is zero for every
+\(j\) and every \(t\) with \(0\le t\) and \(t+D\le W\).
+\end{lemma}
+\begin{proof}
+Apply \(V(E)\) to \eqref{eq:rows}. Put
+\(b_u=(V(E)T^u z)_{j,\ell}\). For \(u<\ell\) the top layer
+of \(f(E)L_u v\) vanishes, so \(b_{u+1}=-p b_u\).
+Iteration at the same position gives
+\[
+ (V(E)T^\ell z)_{j,\ell}=(-p)^\ell y_{j,\ell}.
+\]
+Each component of \(T^\ell z\) has modulus at most
+\((1+H)^\ell\lfloor Y/p\rfloor\) through \(W\). By
+Lemma~\ref{lem:cost} and summation over the \(m\) components,
+\[
+ p^{\ell+1}|y_{j,\ell}(t)|
+ \le m\,m!\,(1+H)^{\ell(m+1)}Y < p^{\ell+1}.
+\]
+Integrality forces \(y_{j,\ell}(t)=0\).
+\end{proof}
+
+\subsection{A second adjugate and the end of the interval}
+
+\begin{lemma}\label{prop:annihilator}
+The sequence \(f(E)^2 v_j\) vanishes at every \(t\ge0\)
+with \(t+2D\le W\), for every \(0\le j\le d\).
+\end{lemma}
+\begin{proof}
+Let \(R\) raise layers by one, inserting zero in layer zero
+and discarding layer \(\ell\). For \(t+dH+D\le W\) we have
+\(U(E)Ry=TU(E)y\), since all discarded terms use top-layer values
+covered by Lemma~\ref{lem:lift}. The relation \(U(E)y=f(E)z\)
+and \eqref{eq:rows} for \(u=0\) now give
+\[
+ U(E) f(E) L_0 v
+ = (pI+T) f(E) z = U(E)(pI+R)y .
+\]
+Apply \(V(E)\) once more, using its degree bound \(D-dH\).
+The successive upper bounds on admissible starts are
+\[
+ W \xrightarrow{\,V(E)\,} W-D
+   \xrightarrow{\,U(E)\,} W-D-dH
+   \xrightarrow{\,V(E)\,} W-2D .
+\]
+Thus for \(t+2D\le W\), writing \(w=f(E)y\), we obtain
+\[
+ f(E)^2 L_0v = (pI+R)w.
+\]
+On this range \(w_{j,\ell}=0\) by Lemmas~\ref{lem:cost}
+and~\ref{lem:lift}. The equations \(0=p w_{j,u}+w_{j,u-1}\)
+for \(u=\ell,\ldots,1\) force all lower layers to vanish.
+Layer zero gives the desired conclusion.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:short}]
+The determinant and degree assertions follow from
+Lemmas~\ref{prop:det} and~\ref{lem:cost}.
+By Lemma~\ref{prop:annihilator} and \(a_j\ne0\),
+\((Q(E)c)_{t+pj}=0\) for \(0\le t\le W-2D\).
+These translates cover every integer up to \(dp+W-2D\),
+since \(p\le W-2D+1\). Indeed, use \(j=\lfloor n/p\rfloor\)
+until that exceeds \(d\), and use \(j=d\) thereafter.
+Figure~\ref{fig:coverage} shows how the available positions fit
+together.
+\end{proof}
+
+\begin{figure}[!htb]
+\centering
+\begin{tikzpicture}[x=.54cm,y=.60cm,font=\small]
+\foreach \i in {0,...,21} {\draw[black!45] (\i,.10)--(\i,-.10);}
+\draw[black!70] (0,0)--(21,0);
+\foreach \i in {0,5,10,15,21} {\node[below] at (\i,-.08) {\(\i\)};}
+\foreach \j in {0,...,3}{
+ \pgfmathtruncatemacro{\a}{5*\j}
+ \pgfmathtruncatemacro{\b}{\a+6}
+ \pgfmathtruncatemacro{\y}{4-\j}
+ \node[left] at (-.35,\y) {\(j=\j\)};
+ \draw[ink,very thick] (\a,\y)--(\b,\y);
+ \foreach \i in {\a,...,\b} {\fill[ink] (\i,\y) circle (2pt);}
+ \ifnum\j<3
+   \draw[dashed,black!70] (\b-1,\y-.12)--(\b-1,\y-.88);
+   \draw[dashed,black!70] (\b,\y-.12)--(\b,\y-.88);
+ \fi
+}
+\end{tikzpicture}
+\caption{Covering example with \(d=3\), \(p=5\), \(W-2D=6\). Dots mark
+valid starts. Dashed lines join shared starts. The proof also allows
+adjacent intervals without overlap.}
+\label{fig:coverage}
+\end{figure}
+
+\section{A finite forbidden interval}
+
+\begin{theorem}\label{thm:finite-gap}
+Suppose the sample and degree hypotheses of Theorem~\ref{thm:gap}
+hold, with no lower bound on \(\log N\).
+Use \(p,d,\ell,H,m,D,F\) as in Section~\ref{sec:short}.
+If \([p,p+H]\) contains at least \(m\) primes and
+\[
+ F(2^d B)<p^{\ell+1},\qquad 2D+p+d(p+H)\le N+1,
+\]
+then \(k<dp\) implies \(k<2D\).
+\end{theorem}
+\begin{proof}
+Choose \(m\) distinct primes \(p+h_i\) in the interval.
+Set \(W=N-d(p+H)\ge0\). Each prime \(r=p+h_i\) satisfies
+\(rd\ge pd>k\). For the weights of Lemma~\ref{lem:weights},
+the stride tests of Theorem~\ref{thm:short} hold with \(Y=2^d B\)
+by Corollary~\ref{cor:stride} and the difference bound.
+We obtain a nonzero recurrence of degree at most \(2D\).
+Here \(W\ge2D\), so \(k+2D\le W+dp\le N\).
+All first \(k+1\) starts are available, and
+Lemma~\ref{lem:transfer} gives \(k<\deg Q\le2D\).
+\end{proof}
+
+\section{Choosing the parameters}
+
+Write \(L=\log N\), \(T=\log L\) and \(A=\log B/L\). Throughout this
+section \(L\ge128\). In particular,
+\[
+  1\le T,\qquad 8T<L,\qquad L^7\le N.
+\]
+Indeed, \(\log(L/16)\le L/16-1\) and \(\log16<4\) give the middle
+inequality, and \(7T<L\) gives the last. We need a base stride large
+enough to keep the number of rows small. At the same time, the
+differences between the strides must be small enough to control the
+delay. We first find the strides by averaging over short intervals.
+
+\begin{lemma}\label{lem:prime-window}
+If \(64L^2\le x\), \(64x+2\le N\) and \(H\) is an integer with
+\(H\ge L^2\), there is a prime \(p\in(x,64x]\) for which
+\([p,p+H]\) contains more than \(L/128\) primes.
+\end{lemma}
+
+\begin{proof}
+For \(\vartheta(y)=\sum_{q\le y,\ q\ \mathrm{prime}}\log q\) we use the
+elementary Chebyshev bounds, in the forms proved in Mathlib as
+\texttt{Chebyshev.theta\_ge'} and
+\texttt{Chebyshev.theta\_le\_log4\_mul\_x}. For \(y\ge1\) they give
+\[
+ (y-1)\log 2-\log(y+2)-2\sqrt y\log y
+ \ \le\ \vartheta(y)\ \le\ y\log 4.
+\]
+We have \(\sqrt{64x}\,L\le x\), \(\log(64x+2)\le L\le x\),
+\(\log 2>1/2\) and \(\log 4\le3\). Thus
+\(\vartheta(64x)-\vartheta(x)\ge4x\). If \(s\) counts the primes in
+\((x,64x]\), this yields \(sL\ge4x\).
+
+Group these primes \(q\) by \(\lfloor q/H\rfloor\). There are at most
+\(t=\lfloor64x/H\rfloor+1\) groups, with \(tL^2\le65x\). If each
+group contained at most \(L/128\) primes, we would have
+\(sL\le65x/128\). Take \(p\) to be the least prime in a group exceeding
+that bound on the group size. All its members lie in \([p,p+H]\).
+\end{proof}
+
+\begin{lemma}\label{lem:parameters}
+For integers \(0\le k\le N\) and \(B\ge1\), suppose that
+\[
+ k<N-264192(1+A)\frac{NT}{L}.
+\]
+There are nonnegative integers \(d,\ell,p,H\) with \(p>0\) and \(k<dp\) such that,
+writing \(m=(\ell+1)(d+1)\) and \(D=mdH\), the interval \([p,p+H]\)
+contains at least \(m\) primes and
+\[
+ \begin{aligned}
+ m\,m!\,(1+H)^{\ell(m+1)}2^d B&<p^{\ell+1},\\
+ 2D+p+d(p+H)&\le N+1,\qquad 2D\le L^6 .
+ \end{aligned}
+\]
+\end{lemma}
+
+\begin{proof}
+Choose
+\[
+ \ell=\lfloor 2A\rfloor+1,\qquad
+ x=\frac{1024\,\ell TN}{L},\qquad H=\lceil L^2\rceil .
+\]
+Then \(\log B\le\ell L/2\) and \(1\le\ell\le2(1+A)\).
+Since \(264192=129\cdot1024\cdot2\), our assumption gives
+\(k+129x\le N\). Also \(xL\ge N\ge L^7\), so \(x\ge L^6\).
+In particular \(64L^2\le x\) and \(64x+2\le N\).
+Choose \(p\) by Lemma~\ref{lem:prime-window} and set
+\(d=\lfloor k/p\rfloor+1\). We have \(k<dp\le k+p\), hence
+\(dx\le2N\) and \((d+1)x\le3N\). It follows that
+\[
+  mx\le 6\ell N,\qquad 128mT\le L.
+\]
+The second inequality follows on multiplying the first by \(128T\)
+and using \(1024\ell TN=xL\). Thus there are enough primes.
+
+For the height test, \(pL\ge N\) gives \(\log p\ge L-T\).
+Use \(d\le m\le L\), \(1+H\le L^3\), \(m!\le m^m\) and
+\(\log 2\le T\). Taking logarithms and using \(8T<L\) in the final step gives
+\[
+ \begin{aligned}
+ (m+1)\log m+\ell(m+1)\log(1+H)+d\log2+\log B
+ &\le 9\ell mT+\log B\\
+ &\le (9/128+1/2)\ell L\\
+ &<(\ell+1)\log p .
+ \end{aligned}
+\]
+
+Finally \(D\le L^5\), so \(2D+dH\le3L^5\le L^6\le x\).
+The full window fits since
+\[
+  2D+p+d(p+H)\le x+k+2p\le k+129x\le N .
+\]
+\end{proof}
+
+\begin{lemma}\label{lem:small-degree}
+Let \(0\le k\le N\) and \(B\ge1\) be integers. Suppose \(k\le L^6\)
+and \(h^k\le 2^k B\) for every positive integer \(h\) with \(hk\le N\).
+Then \(k\le\log B/(L-8T)\).
+\end{lemma}
+
+\begin{proof}
+For \(k=0\) this follows from \(\log B\ge0\). Otherwise take the largest
+admissible stride \(h=\lfloor N/k\rfloor\). Then \(h\ge1\) and
+\(N\le 2kh\). Since \(\log k\le6T\) and \(\log 2\le T\),
+\[
+ k(L-8T)\le k(\log h-\log 2)\le\log B .
+\]
+Divide by \(L-8T>0\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:gap}]
+If the upper range fails, Lemma~\ref{lem:parameters} supplies all the
+parameters for Theorem~\ref{thm:finite-gap}. We obtain
+\(k<2D\le L^6\). Lemma~\ref{lem:height} supplies the stride bound in
+Lemma~\ref{lem:small-degree}, which proves the lower range.
+\end{proof}
+
+\section{Rounding the low endpoint}
+
+\begin{lemma}\label{lem:power}
+Given \(M>0\) and \(\gamma\ge0\), let \(g=\lfloor\gamma\rfloor\).
+For all sufficiently large \(N\), with \(L=\log N\),
+\[
+  \log M+\gamma L<(g+1)(L-8\log L).
+\]
+\end{lemma}
+\begin{proof}
+The quantity \((\log M)/L+8(g+1)(\log L)/L\) tends to zero.
+It is eventually less than the positive number \(g+1-\gamma\).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:fixed}]
+The zero case is immediate. Otherwise take \(B\) to be the largest
+absolute sample value. It is positive by the nonzero unit difference
+in Lemma~\ref{lem:height}. By Lemma~\ref{lem:power},
+\(\log B\le\log M+\gamma L<(g+1)(L-8\log L)\).
+For large enough \(N\) the first bound in \eqref{eq:gap}
+therefore gives \(k<g+1\). In the second bound we can use
+\(1+A\le g+2\). This proves \eqref{eq:fixed}.
+\end{proof}
+
+\section{From finite recurrences to periodicity}\label{sec:progressions}
+
+Throughout this section we work with integer sequences, except
+for one real counterexample. Difference equations hold at every valid
+start, including the last.
+On one residue class modulo \(s\), the equation
+\(\Delta_s^a c=0\) gives a polynomial of degree at
+most \(a-1\) by Newton interpolation. When \(a\) grows, this alone
+says little about the shape of the sequence. The margin
+\(sa\le(1-\rho)N\) excludes the high degrees in
+Corollary~\ref{cor:fixed}, leaving a bound determined by the height.
+We first prove this for every fixed power of \(N/s\).
+
+\begin{theorem}\label{thm:stride-rigidity}
+Fix \(\gamma\ge0\), \(M>0\) and \(0<\rho\le1\).
+There is an integer \(T_0\) such that the following holds for
+all positive integers \(N,s,a\) with \(sT_0\le N\).
+Let \(c_0,\ldots,c_N\) be integers satisfying
+\[
+ sa\le(1-\rho)N,\qquad
+ \max_{0\le i\le N}|c_i|\le M(N/s)^\gamma,\qquad
+ \Delta_s^a c=0 .
+\]
+Write \(g=\lfloor\gamma\rfloor\). For every \(0\le r<s\), the values
+\(c_{r+sj}\), indexed by \(0\le j\le\lfloor(N-r)/s\rfloor\),
+agree with a polynomial in \(j\) of degree at most \(g\).
+In particular \(\Delta_s^{g+1}c=0\).
+\end{theorem}
+
+\paragraph{Why integrality matters.}\label{par:integrality}
+Over the reals, take \(N\ge4\), \(s=M=1\), \(a=2\), \(\rho=1/2\),
+\(\gamma=0\) and \(c_i=i/N\). Then \(2\le N/2\), \(0\le c_i\le1\)
+and all second differences vanish. The first differences are
+\(1/N>0\), contrary to the conclusion with \(g=0\).
+
+\begin{lemma}[Finite Newton interpolation]\label{lem:newton}
+For integers \(x_0,\ldots,x_n\), define
+\[
+ P_x(X)=\sum_{j=0}^n(\Delta_1^j x)_0 b_j(X),
+\]
+where \(b_j\) is the normalized falling factorial of Example~\ref{ex:sharp}.
+Then \(P_x(i)=x_i\) for \(0\le i\le n\).
+For any integer \(k\ge0\), if \(\Delta_1^{k+1}x=0\), its degree is at most \(k\).
+Conversely, such a polynomial representation implies
+\(\Delta_1^{k+1}x=0\).
+\end{lemma}
+\begin{proof}
+At \(i\), all terms with \(j>i\) vanish. The others give the
+binomial expansion of \(E^i=(1+\Delta_1)^i\) at the origin.
+If the difference of order \(k+1\) vanishes at all valid starts,
+every difference of order \(j\) with \(k+1\le j\le n\) vanishes
+at zero by applying the remaining \(j-k-1\) differences.
+The converse follows by taking differences of the polynomial.
+\end{proof}
+
+\begin{lemma}\label{lem:slack}
+Fix \(\gamma,M,\rho\) as in Theorem~\ref{thm:stride-rigidity}.
+For all sufficiently large \(n\), if integers \(x_0,\ldots,x_n\) satisfy
+\(\Delta_1^{k+1}x=0\), \(k+1\le(1-\rho/2)n\) and
+\(\max_i |x_i|\le M n^\gamma\) on \([0,n]\),
+then \(P_x\) has degree at most \(g=\lfloor\gamma\rfloor\).
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:newton} the degree is at most \(k\).
+For large \(n\),
+\(264192(g+2)\log\log n/\log n<\rho/2\).
+The high alternative in Corollary~\ref{cor:fixed} is then impossible.
+\end{proof}
+
+\begin{lemma}\label{lem:residue}
+For integers \(N,s,a,r,T\) with \(a\ge1\), suppose
+\(0\le r<s\), \(s(T+1)\le N\),
+\(T\ge2\), \(\rho T\ge4\), \(0<\rho\le1\) and
+\(sa\le(1-\rho)N\). With \(n=\lfloor(N-r)/s\rfloor\),
+\[
+ T\le n,\qquad N/s\le2n,\qquad a\le(1-\rho/2)n .
+\]
+\end{lemma}
+\begin{proof}
+The length hypothesis gives \(r+sT\le N\). Also \(N/s<n+2\)
+since \(r<s\). Now \(n\ge2\), and
+\(a\le(1-\rho)(n+2)\le(1-\rho/2)n\) by \(\rho n\ge4\).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:stride-rigidity}]
+Choose \(T\) satisfying Lemma~\ref{lem:residue} and large enough
+for Lemma~\ref{lem:slack} with multiplier \(M2^\gamma\).
+Take \(T_0=T+1\). Fix a residue \(r\) and define
+\(x_j=c_{r+sj}\) for \(j\le n=\lfloor(N-r)/s\rfloor\).
+Taking unit differences on \(x\) agrees with taking stride \(s\)
+differences on \(c\) at the corresponding starts. Hence
+\(\Delta_1^a x=0\). The height is at most \(M2^\gamma n^\gamma\)
+by Lemma~\ref{lem:residue}. Apply Lemma~\ref{lem:slack}
+with \(k=a-1\). Finally, any \(i\) with \(i+s(g+1)\le N\)
+can be written as \(r+sj\) with \(0\le r<s\) and \(j+g+1\le n\).
+The converse in Lemma~\ref{lem:newton} gives vanishing there.
+\end{proof}
+
+\subsection{The shortest residue class}
+
+\begin{lemma}\label{lem:obstruction}\label{ex:center}
+Let \(s\ge1\), \(a\ge2\), \(B\ge0\) be integers and \(N\ge2s\).
+If \(N+1<s(2B+2)\), there is an integer sequence on \([0,N]\) of
+height at most \(B\) with \(\Delta_s^a c=0\) and \(\Delta_s c\ne0\).
+\end{lemma}
+\begin{proof}
+Use only the residue \(s-1\), setting
+\[
+ c_{s-1+sj}=j-B\quad (s-1+sj\le N),\qquad c_i=0
+ \quad (i\not\equiv s-1\pmod s).
+\]
+On this residue, \(s(j+1)\le N+1<s(2B+2)\) gives \(j\le2B\).
+Thus all entries lie in \([-B,B]\). The first difference is one
+on the chosen residue and zero elsewhere, so all differences of
+order at least two vanish. In particular the start \(s-1\) gives
+a nonzero difference since \(2s-1\le N\).
+\end{proof}
+
+\noindent
+For \(s=1\), \(a=2\), \(B\ge2\) and \(N=2B\), this gives
+\(-B,-B+1,\ldots,B\), one sample short of the threshold,
+even with \(sa\le N/2\).
+
+\begin{proof}[Proof of Theorem~\ref{thm:period}]
+Take \(N/s\ge2\) large enough for
+Theorem~\ref{thm:stride-rigidity} with \(M=\gamma=1\).
+The case \(a=1\) is immediate. For \(a\ge2\), necessity follows from
+Lemma~\ref{lem:obstruction}. Conversely suppose \(N+1\ge s(2B+2)\).
+If \(B=0\), the sequence is zero. Otherwise \(B\le N/s\), so
+Theorem~\ref{thm:stride-rigidity} gives an affine polynomial on
+each residue. For \(0\le r<s\), we have \(r+s(2B+1)\le N\), hence
+\(n=\lfloor(N-r)/s\rfloor\ge2B+1\). A polynomial of degree one
+would give \(n\le2B\) by Lemma~\ref{lem:height} with \(h=n\).
+Thus every residue is constant, as required.
+\end{proof}
+
+\paragraph{An alternative proof of sufficiency.}\label{par:alternative}
+For the count \(N+1\ge s(2B+2)\), the earlier degree bound of
+Cohen, Shpilka and Tal~\cite[Theorem~1]{CST} also suffices.
+Fix a residue \(r\) and put \(x_j=c_{r+sj}\) for \(0\le j\le n\)
+as above. The Newton formula in Lemma~\ref{lem:newton} has integer
+differences and rational basis polynomials. Hence \(Q=P_x+B\)
+has rational coefficients. By Lemmas~\ref{lem:newton}
+and~\ref{lem:residue},
+\[
+ \deg Q\le a-1<(1-\rho/2)n,\qquad
+ Q(j)=x_j+B\in\{0,\ldots,2B\},\qquad 2B<n.
+\]
+Taking \(\epsilon=0.475\) gives \(n^{1.475-\epsilon}=n\).
+The cited theorem therefore gives degree at most one or at least
+\(n-4n/\log_2\log_2 n\). For large \(n\) the latter exceeds
+\((1-\rho/2)n\). Thus \(P_x\) is affine and the same height
+argument gives constancy. Lemma~\ref{lem:residue} makes the
+length requirement uniform in \(s\).
+
+The Lean proof of this second argument derives the needed degree
+bound independently. For every fixed \(1\le\gamma<2\) and \(M>0\),
+Corollary~\ref{cor:fixed} gives the same alternative at height
+\(Mn^\gamma\). Indeed \(g=1\) and
+\[
+ 792576\,\frac{n\log\log n}{\log n}
+ \le \frac{4n}{\log_2\log_2 n}
+\]
+eventually, since \((\log\log n)^2/\log n\to0\).
+The shifted samples require only \(M=\gamma=1\).
+Theorem~\ref{thm:stride-rigidity} treats all fixed powers, including
+those allowing higher degrees.
+
+\begin{example}[A short sequence at equality]\label{ex:short}
+The lower bound on \(N/s\) matters. Take \(s=1\), \(N=5\),
+\(a=3\), \(B=2\) and \(\rho=2/5\). We have \(sa=(1-\rho)N\)
+and \(N+1=s(2B+2)\), yet
+\[
+ (1,-1,-2,-2,-1,1)
+\]
+has vanishing third differences and is nonconstant.
+\end{example}
+
+\begin{corollary}[Complex recurrence symbols]\label{cor:divisor}
+For integer sequences, the conclusion of Theorem~\ref{thm:stride-rigidity} and the
+sufficient condition for periodicity in Theorem~\ref{thm:period}
+still hold if we replace \(\Delta_s^a c=0\) by \(J(E)c=0\)
+on all valid starts for a complex polynomial \(J\mid(X^s-1)^a\).
+\end{corollary}
+\begin{proof}
+Write \((X^s-1)^a=RJ\). Since \(\deg R+\deg J=sa\), every
+position needed to apply \(R(E)\) to \(J(E)c\) at an admissible
+start lies in the given range of the recurrence.
+\end{proof}
+
+The interval hypothesis remains \(sa\le(1-\rho)N\).
+The necessity argument in Theorem~\ref{thm:period} uses the full
+difference equation and gives no converse for an individual divisor.
+
+\clearpage
+\section{Formalization}\label{sec:lean}
+
+The repository is
+\url{https://github.com/ixixi/polynomial-degree-gaps}.
+The table lists entry points in the namespace \texttt{PolynomialDegreeGaps}.
+For \texttt{Seq} \(=\mathbb N\to\mathbb Z\), \texttt{Samples} requires agreement
+only through \(N\), and \texttt{Vanishes} includes the last valid start.
+
+\begin{center}
+\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean declaration \\
+\midrule
+Theorem~\ref{thm:gap} & \texttt{degree\_dichotomy\_of\_log} \\
+Corollary~\ref{cor:fixed}, Example~\ref{ex:sharp} &
+\texttt{fixed\_power}, \texttt{sharp\_at\_power} \\
+Example~\ref{ex:high} & \texttt{high\_binomial}, \texttt{both\_branches} \\
+Theorem~\ref{thm:period} & \texttt{period\_of\_count}, \texttt{forced\_period\_iff} \\
+Comparison in Section~\ref{sec:intro} & \texttt{center\_interval}, \texttt{range\_growth} \\
+Theorem~\ref{thm:window-congruence} & \texttt{window\_congruence} \\
+Lemmas~\ref{lem:height}, \ref{lem:transfer} &
+\texttt{Samples.height\_bound}, \texttt{transfer} \\
+Theorem~\ref{thm:short} & \texttt{short\_recurrence} \\
+Lemmas~\ref{prop:det}, \ref{lem:lift}, \ref{prop:annihilator} &
+\texttt{design\_det}, \texttt{Rows.top\_zero}, \texttt{Rows.eliminate} \\
+Theorem~\ref{thm:finite-gap} & \texttt{finite\_gap} \\
+Lemmas~\ref{lem:prime-window}, \ref{lem:parameters} &
+\texttt{Params.prime\_window}, \texttt{Params.parameters} \\
+Lemma~\ref{lem:newton} & \texttt{newton\_samples}, \texttt{newton\_degree}, \texttt{Samples.vanish} \\
+Theorem~\ref{thm:stride-rigidity} and its hypothesis &
+\texttt{stride\_rigidity}, \texttt{real\_obstruction} \\
+Alternative proof of sufficiency &
+\texttt{affine\_gap}, \texttt{period\_via\_affine} \\
+Lemma~\ref{lem:obstruction}, Example~\ref{ex:short} &
+\texttt{period\_obstruction}, \texttt{small\_sample\_failure} \\
+Corollary~\ref{cor:divisor} & \texttt{Kills.vanish} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The lemmas \texttt{act\_local} and \texttt{applyMat\_local} handle finite
+windows for polynomials and polynomial matrices. The final argument
+uses \texttt{Vanishes.of\_slices} to recover all starts from the residue classes.
+Run \texttt{lake build} with Lean~4.35.0 and Mathlib
+\texttt{56a005855ea1}. The file \texttt{checks/Audit.lean} displays
+types, proof terms and axiom dependencies.
+
+\paragraph{Acknowledgments and AI assistance.}
+The author thanks the contributors to Lean and Mathlib.
+OpenAI Codex (\mbox{GPT-6.3 Astra}) helped develop the arguments from research notes,
+implemented and checked the Lean proofs, consulted the cited literature
+and prepared the English manuscript and diagram.
+
+\small
+\begin{thebibliography}{9}
+\bibitem{CST}
+G.~Cohen, A.~Shpilka and A.~Tal.
+\href{https://doi.org/10.1007/s00493-015-2987-0}{On the degree of
+univariate polynomials over the integers}.
+\emph{Combinatorica} \textbf{37}(3) (2017), 419--464.
+Theorem numbers refer to the
+\href{https://www.cs.tau.ac.il/~shpilka/publications/CST10.pdf}{authors' manuscript}.
+\bibitem{GR}
+J.~von zur Gathen and J.~R.~Roche.
+\href{https://doi.org/10.1007/BF01215917}{Polynomials with two values}.
+\emph{Combinatorica} \textbf{17}(3) (1997), 345--362.
+\bibitem{SW}
+X.~Sun and C.~Wang.
+Degree lower bounds for symmetric Boolean functions:
+breaking the prime-gap barrier.
+\href{https://arxiv.org/abs/2611.26446v1}{arXiv:2611.26446v1} (2026).
+\end{thebibliography}
+
+\end{document}

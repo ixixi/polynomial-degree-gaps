@@ -1,0 +1,83 @@
+# Polynomial Degree Gaps and a Sharp Periodicity Threshold for Integer Sequences
+
+YURI ODAGIRI · Preprint · December 26, 2026
+
+[Project repository](https://github.com/ixixi/polynomial-degree-gaps) · [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean entry point](PolynomialDegreeGaps.lean)
+
+The same degree gap answers two questions. How much degree can a polynomial have if its samples are small integers? When does a high-order difference equation force an integer sequence to repeat?
+
+## Polynomial degree
+
+Let a nonzero complex polynomial of degree $k\le N$ take integer values of absolute value at most $B$ at $0,\ldots,N$, where $B$ is a positive integer. Write $L=\log N$ and $A=(\log B)/L$. For $L\ge128$ the following alternative holds.
+
+$$
+k\le\frac{\log B}{L-8\log L}
+\qquad\text{or}\qquad
+k\ge N-264192(1+A)\frac{N\log L}{L}.
+$$
+
+The constant comes from an explicit parameter choice. We have not optimized it. Fix $M>0$ and $\gamma\ge0$, and put $g=\lfloor\gamma\rfloor$. For all sufficiently large $N$, a height bound of $MN^\gamma$ implies either $k\le g$ or $k\ge N-264192(g+2)N\log\log N/\log N$.
+
+Both alternatives occur for every $\gamma\ge0$ with $M=1$. For $N\ge\max\{1,g\}$ the polynomials $\binom{X}{g}$ and $\binom{X}{N-g}$ attain the same maximum sample $\binom{N}{g}\le N^g\le N^\gamma$. The first attains the low endpoint $g$. For sufficiently large $N$, the second lies in the high range with degree $N-g$. Its deficit $g$ leaves the largest possible deficit in that range undetermined.
+
+## Forced periodicity
+
+Write $(\Delta_s c)_i=c_{i+s}-c_i$. Fix $0<\rho<1$ and let $s,a$ be positive integers with $sa\le(1-\rho)N$. Once $N/s$ is sufficiently large in terms of $\rho$, the following test holds for every integer $B\ge0$.
+
+**Every** integer sequence $c_0,\ldots,c_N$ with $|c_i|\le B$ and $\Delta_s^a c=0$ at every valid start has period $s$ exactly when
+
+$$
+a=1 \qquad\text{or}\qquad N+1\ge s(2B+2).
+$$
+
+For $a\ge2$ this is a count of the samples in the shortest residue class. If the count fails, put $c_{s-1+sj}=j-B$ on the last class and zero elsewhere. The first stride difference is nonzero, but all higher ones vanish. The large-$N/s$ condition matters for sufficiency. At $N=5$, $s=1$, $a=3$, $B=2$, $\rho=2/5$, the sequence $(1,-1,-2,-2,-1,1)$ meets the count and has zero third differences.
+
+The proof first obtains a finite recurrence from divisibility at nearby strides. In the other direction, Newton interpolation and the degree gap bound the degree on each residue class. For integer sequences, sufficiency also holds for complex recurrence symbols dividing $(X^s-1)^a$, with the same length condition on $sa$.
+
+Theorem 7.1 treats integer sequences of height at most $M(N/s)^\gamma$ for any fixed $M>0$ and $\gamma\ge0$. Under the same margin and for $N/s$ sufficiently large in terms of $M,\gamma,\rho$, each residue class agrees with a polynomial of degree at most $\lfloor\gamma\rfloor$. Integrality matters even for $\gamma=0$. The real sequence $c_i=i/N$ has height one and vanishing second differences, yet is nonconstant.
+
+For the periodicity implication alone, [Cohen, Shpilka and Tal, Theorem 1 in the authors’ manuscript](https://www.cs.tau.ac.il/~shpilka/publications/CST10.pdf) also suffices. On each class with last index $n$, adding $B$ to the rational Newton polynomial puts its samples in $[0,2B]$ with $2B<n$. The formalization derives the needed degree bound independently from Corollary 1.2.
+
+## Checking the proofs
+
+The project pins Lean 4.35.0 and Mathlib at revision 56a005855ea17e0b0958f73ec801ae140b0a1679. With Elan installed, run the following commands in the project root. The cache step retrieves prebuilt Mathlib dependencies.
+
+~~~sh
+lake exe cache get
+lake build
+lake env lean -DwarningAsError=true checks/Audit.lean
+~~~
+
+The final command prints the types, axiom dependencies and bodies of all explicit project declarations. The proofs use at most propositional extensionality, classical choice and quotient soundness.
+
+## Finding the results
+
+Declarations below are in the namespace **PolynomialDegreeGaps**.
+
+| Paper | File | Declaration |
+|---|---|---|
+| Theorem 1.1 | [Dichotomy](PolynomialDegreeGaps/Parameters/Dichotomy.lean) | degree_dichotomy_of_log |
+| Corollary 1.2 and Example 1.3 | [Fixed](PolynomialDegreeGaps/Fixed.lean) | fixed_power, sharp_at_power |
+| Example 1.3 | [Witnesses](PolynomialDegreeGaps/Witnesses.lean) | high_binomial, both_branches |
+| Theorem 1.4, Lemma 7.5 and Example 7.6 | [Periodicity](PolynomialDegreeGaps/Periodicity.lean) | forced_period_iff, period_obstruction, small_sample_failure |
+| Comparison in Section 1 | [Comparison](PolynomialDegreeGaps/Comparison.lean) | center_interval, range_growth |
+| Theorem 2.2 | [Window](PolynomialDegreeGaps/Window.lean) | window_congruence |
+| Theorem 3.1 | [Recurrence](PolynomialDegreeGaps/Recurrence.lean) | short_recurrence |
+| Theorem 4.1 | [Gap](PolynomialDegreeGaps/Gap.lean) | finite_gap |
+| Lemma 5.2 | [Selection](PolynomialDegreeGaps/Parameters/Selection.lean) | Params.parameters |
+| Theorems 7.1 and 1.4 | [Progressions](PolynomialDegreeGaps/Progressions.lean) | stride_rigidity, period_of_count |
+| Section 7, integrality and alternative proof | [LinearRange](PolynomialDegreeGaps/LinearRange.lean) | real_obstruction, shifted_newton, affine_gap, affine_on_slice, period_via_affine |
+| Corollary 7.7 | [Divisors](PolynomialDegreeGaps/Divisors.lean) | Kills.vanish |
+
+## Rebuilding the preprint
+
+The diagram is drawn directly in the source with TikZ. Use a TeX distribution with latexmk, pdfLaTeX, Latin Modern, TikZ and the standard AMS packages.
+
+~~~sh
+cd paper
+latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
+~~~
+
+## AI assistance
+
+OpenAI Codex (GPT-6.3 Astra) assisted with the mathematical arguments, Lean proofs, literature checks, manuscript and diagram.
