@@ -1,0 +1,169 @@
+version: v0.4
+project:
+  name: Polynomial Degree Gaps and a Sharp Periodicity Threshold for Integer Sequences
+  description: >-
+    Suppose a complex polynomial of degree at most N takes bounded integer
+    values at 0 through N. We give an explicit alternative between small
+    and large degree in terms of N and the height bound. For fixed M > 0
+    and γ ≥ 0, a bound of M N^γ forces degree at most floor(γ) or at least
+    N − 264192 (floor(γ) + 2) N log log N / log N for all sufficiently
+    large N. For M = 1, binomial polynomials realize both ranges. We use
+    this gap to bound the degree of an integer sequence on each residue
+    class modulo s when its order-a stride-s differences vanish.
+    Fix 0 < ρ < 1 and positive integers s, a with sa ≤ (1 − ρ) N. Once N/s
+    is sufficiently large in terms of ρ, the following criterion holds
+    for each integer B ≥ 0. Vanishing of these differences forces period s
+    throughout the class of integer sequences on 0 through N of height at
+    most B if and only if a = 1 or N + 1 ≥ s (2B + 2).
+    Recurrences whose complex symbols divide (X^s − 1)^a also imply the
+    difference equation on every valid window.
+  authors: [Yuri Odagiri]
+  responsible_maintainers: [Yuri Odagiri]
+  license: Apache-2.0
+
+classification:
+  arxiv: [math.NT]
+  msc2020: [11C08, 39A23, 39A70]
+
+sources:
+  - title: Polynomial Degree Gaps and a Sharp Periodicity Threshold for Integer Sequences
+    authors: [YURI ODAGIRI]
+    id: https://doi.org/10.5281/zenodo.25648257
+    type: paper
+    location: Theorems 1.1, 1.4 and 7.1, Corollaries 1.2 and 7.7, Example 1.3
+    relationship: formalizes
+    license: CC-BY-4.0
+    note: >-
+      Version 1.0.0. The preprint and Lean development were prepared together
+      from research notes. Section 8 identifies the supporting declarations. The same
+      work is available at https://hexagonmath.org/abs/2612.08199v1.
+  - title: On the degree of univariate polynomials over the integers
+    authors: [G. Cohen, A. Shpilka, A. Tal]
+    id: https://doi.org/10.1007/s00493-015-2987-0
+    type: paper
+    location: Theorems 1, 2 and 4 in the authors' manuscript cited in Section 1
+    relationship: background
+    note: >-
+      Theorem 1 also suffices for the periodicity implication. The proof here
+      derives the required degree bound independently from the fixed-power gap.
+  - title: Polynomials with two values
+    authors: [J. von zur Gathen, J. R. Roche]
+    id: https://doi.org/10.1007/BF01215917
+    type: paper
+    relationship: background
+    note: The two-value setting discussed in Section 1 of the preprint.
+  - title: 'Degree lower bounds for symmetric Boolean functions: breaking the prime-gap barrier'
+    authors: [X. Sun, C. Wang]
+    id: https://arxiv.org/abs/2611.26446v1
+    type: paper
+    location: Theorem 1.2
+    relationship: background
+    note: Comparison for the special case of nonconstant symmetric Boolean functions.
+
+related_formalizations:
+  - id: https://github.com/ixixi/polynomial-degree-gaps/tree/3a31223345e59a159cd3db5ad108f4521a359e3d
+    relationship: builds-on
+    note: >-
+      This earlier revision of the same project contains the complete proof library.
+      The comparison modules expose its results with explicit sample bounds and
+      finite windows. Priority and first formalization are undetermined.
+
+automation:
+  methods:
+    - method: agent
+      framework: OpenAI Codex
+      models: [GPT-6.3 Astra]
+      tool_setup: Lean 4.35.0 with Lake and Mathlib at 56a005855ea17e0b0958f73ec801ae140b0a1679.
+    - method: other
+      framework: Google Gemini
+      models: [Gemini]
+      tool_setup: Manuscript review feedback. The model version is unspecified.
+  notes: >-
+    Yuri Odagiri directed the research and is responsible for the project.
+    AI generated most of the manuscript and the Lean formalization.
+    OpenAI Codex developed the arguments from research notes, implemented and
+    tested the Lean proofs, checked the literature, prepared the manuscript and
+    diagram, and developed the comparison modules.
+review:
+  status: agent-reviewed
+  reviewers: [OpenAI Codex (GPT-6.3 Astra), Google Gemini]
+  notes: >-
+    Separate agent reviews examined the mathematics, manuscript, source
+    correspondence and Lean evidence. Gemini provided comments on the
+    manuscript. Yuri Odagiri checked and understood parts of the paper.
+    Only AI agents reviewed the Lean content. The author has not checked it personally.
+    No independent human peer review is claimed.
+
+alignment:
+  namespace: DegreeGapReview
+  statements:
+    - source: Theorem 1.1
+      lean: DegreeGapReview.uniform_degree_gap
+      module: DegreeGapReview.Solution
+      status: proved
+      note: The logarithmic lower bound implies positive N. The second lower bound may be nonpositive even when log N ≥ 128.
+    - source: Corollary 1.2
+      lean: DegreeGapReview.fixed_power_gap
+      module: DegreeGapReview.Solution
+      status: proved
+      note: The zero polynomial has natural degree zero. The proof takes the floor of the real height bound.
+    - source: Example 1.3
+      lean: DegreeGapReview.both_degrees
+      module: DegreeGapReview.Solution
+      status: proved
+      note: The eventual two-range assertion with multiplier one and the common maximum sample.
+    - source: Theorem 1.4
+      lean: DegreeGapReview.forced_period_iff
+      module: DegreeGapReview.Solution
+      status: proved
+      note: Period s means equality at distance s. A smaller period is allowed.
+    - source: Theorem 7.1
+      lean: DegreeGapReview.stride_rigidity
+      module: DegreeGapReview.Solution
+      status: proved
+      note: The threshold depends only on the exponent, multiplier and margin. At ρ = 1 the length hypothesis is impossible.
+    - source: Corollary 7.7, transfer step
+      lean: DegreeGapReview.divisor_difference
+      module: DegreeGapReview.Solution
+      status: proved
+      note: This implication gives both sufficiency results by applying Theorems 1.4 and 7.1. Necessity concerns the full difference equation.
+
+status:
+  scope: >-
+    Comparator checks the six results listed here. Internal lemmas, the finite
+    counterexamples and the alternative proof in Section 7 are outside that
+    selection. Deliberate placeholders occur only in the separate Challenge file.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: &standard [propext, Classical.choice, Quot.sound]
+  main_results:
+    - declaration: DegreeGapReview.uniform_degree_gap
+      file: DegreeGapReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: DegreeGapReview.fixed_power_gap
+      file: DegreeGapReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: DegreeGapReview.both_degrees
+      file: DegreeGapReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: DegreeGapReview.forced_period_iff
+      file: DegreeGapReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: DegreeGapReview.stride_rigidity
+      file: DegreeGapReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard
+    - declaration: DegreeGapReview.divisor_difference
+      file: DegreeGapReview/Solution.lean
+      comparator_config: comparator.json
+      sorry_count: 0
+      axioms: *standard

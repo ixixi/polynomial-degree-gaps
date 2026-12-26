@@ -1,0 +1,17 @@
+{
+  "challenge_module": "DegreeGapReview.Challenge",
+  "solution_module": "DegreeGapReview.Solution",
+  "theorem_names": [
+    "DegreeGapReview.uniform_degree_gap",
+    "DegreeGapReview.fixed_power_gap",
+    "DegreeGapReview.both_degrees",
+    "DegreeGapReview.forced_period_iff",
+    "DegreeGapReview.stride_rigidity",
+    "DegreeGapReview.divisor_difference"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

@@ -12,3 +12,7 @@ rev = "56a005855ea17e0b0958f73ec801ae140b0a1679"
 
 [[lean_lib]]
 name = "PolynomialDegreeGaps"
+
+[[lean_lib]]
+name = "DegreeGapReview"
+roots = ["DegreeGapReview.Challenge", "DegreeGapReview.Solution"]

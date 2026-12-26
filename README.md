@@ -4,7 +4,9 @@ YURI ODAGIRI · Preprint · December 26, 2026
 
 [Project repository](https://github.com/ixixi/polynomial-degree-gaps) · [Paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean entry point](PolynomialDegreeGaps.lean)
 
-[Version DOI 10.5281/zenodo.25648257](https://doi.org/10.5281/zenodo.25648257) · The preprint and its TeX source are licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+[Version DOI 10.5281/zenodo.25648257](https://doi.org/10.5281/zenodo.25648257) · [Hexagon 2612.08199v1](https://hexagonmath.org/abs/2612.08199v1) · [Formalization metadata](formalization.yaml)
+
+The Lean code and registration files are licensed under [Apache 2.0](LICENSE). The preprint and its TeX source remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 The same degree gap answers two questions. How much degree can a polynomial have if its samples are small integers? When does a high-order difference equation force an integer sequence to repeat?
 
@@ -50,7 +52,29 @@ lake build
 lake env lean -DwarningAsError=true checks/Audit.lean
 ~~~
 
-The final command prints the types, axiom dependencies and bodies of all explicit project declarations. The proofs use at most propositional extensionality, classical choice and quotient soundness.
+The final command prints the types, axiom dependencies and bodies of all explicit declarations in the proof library. The proofs use at most propositional extensionality, classical choice and quotient soundness.
+
+## Comparing the statements with the proofs
+
+The [Challenge](DegreeGapReview/Challenge.lean) states six results using only Mathlib. It has one deliberate placeholder per statement. The [Solution](DegreeGapReview/Solution.lean) imports the proof library and proves all six independently of the Challenge. In a Linux checkout with bubblewrap available, run
+
+~~~sh
+lake build DegreeGapReview.Solution
+lake comparator
+~~~
+
+The [configuration](comparator.json) selects the declarations below in the namespace **DegreeGapReview**. These comparison modules use the [proof library accompanying the preprint](https://github.com/ixixi/polynomial-degree-gaps/tree/3a31223345e59a159cd3db5ad108f4521a359e3d) without changing its statements or proofs.
+
+| Paper | Compared declaration | What it checks |
+|---|---|---|
+| Theorem 1.1 | `uniform_degree_gap` | The two explicit degree bounds for every positive integral height bound |
+| Corollary 1.2 | `fixed_power_gap` | The eventual gap at each fixed power, including the zero polynomial with natural degree zero |
+| Example 1.3 | `both_degrees` | Polynomials on opposite sides of the gap with complementary degrees and the same maximum sample |
+| Theorem 1.4 | `forced_period_iff` | Both directions of the universal periodicity test, including order one and height zero |
+| Theorem 7.1 | `stride_rigidity` | An interpolating polynomial of bounded degree on **each** residue class and vanishing of the lower order difference |
+| Corollary 7.7 | `divisor_difference` | The transfer from a complex recurrence to a stride difference equation at every valid start |
+
+The sequences in these statements are functions on the natural numbers. Only values through $N$ occur in a valid difference window. Integer heights let the proofs round a real bound down to its floor. For Theorem 7.1 the margin $\rho=1$ is allowed, in which case no positive stride and order meet the length condition. The transfer in Corollary 7.7 gives the rigidity and periodicity implications by the two preceding theorems. Necessity in Theorem 1.4 concerns the full difference equation.
 
 ## Finding the results
 
@@ -82,4 +106,4 @@ latexmk -pdf -interaction=nonstopmode -halt-on-error main.tex
 
 ## AI assistance
 
-OpenAI Codex (GPT-6.3 Astra) assisted with the mathematical arguments, Lean proofs, literature checks, manuscript and diagram.
+Yuri Odagiri directed the research and checked and understood parts of the paper. AI generated most of the text. OpenAI Codex (GPT-6.3 Astra) helped develop the arguments, implemented and checked the Lean proofs, consulted the literature, and prepared the manuscript and diagram. Gemini provided manuscript feedback. Only AI agents reviewed the Lean content. The author has not checked the Lean formalization personally.
