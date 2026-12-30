@@ -15,7 +15,7 @@ k\le g\qquad\text{or}\qquad
 k\ge N-264192(g+2)\frac{N\log\log N}{\log N}.
 $$
 
-Example 1.3 extends the opening pair to every fixed exponent. For $N\ge\max\{1,g\}$, the polynomials $\binom{X}{g}$ and $\binom{X}{N-g}$ share the maximum sample $\binom{N}{g}\le N^\gamma$. The first attains the low endpoint. The second lies in the high range for large $N$. Its deficit of $g$ leaves open how large the deficit can be there.
+Example 1.3 extends the opening pair to every fixed exponent. For $N\ge\max\lbrace 1,g\rbrace$, the polynomials $\binom{X}{g}$ and $\binom{X}{N-g}$ share the maximum sample $\binom{N}{g}\le N^\gamma$. The first attains the low endpoint. The second lies in the high range for large $N$. Its deficit of $g$ leaves open how large the deficit can be there.
 
 For a variable positive integer height bound $B$, put $L=\log N$ and $A=(\log B)/L$, using natural logarithms. When $L\ge128$, Theorem 1.1 gives
 
@@ -29,7 +29,7 @@ The constant comes from an explicit parameter choice. The second lower bound can
 
 ## Forced periodicity
 
-Write $(\Delta_s c)_i=c_{i+s}-c_i$. Period $s$ means $\Delta_s c=0$, allowing a smaller period. Fix $0<\rho<1$ and let $s,a$ be positive integers with $sa\le(1-\rho)N$. Once $N/s$ is sufficiently large in terms of $\rho$, the following test holds for every integer $B\ge0$.
+Write $`(\Delta_s c)_i=c_{i+s}-c_i`$. Period $s$ means $\Delta_s c=0$, allowing a smaller period. Fix $0<\rho<1$ and let $s,a$ be positive integers with $sa\le(1-\rho)N$. Once $N/s$ is sufficiently large in terms of $\rho$, the following test holds for every integer $B\ge0$.
 
 **Every** integer sequence $c_0,\ldots,c_N$ with $|c_i|\le B$ and $\Delta_s^a c=0$ at every valid start has period $s$ exactly when
 
@@ -37,7 +37,7 @@ $$
 a=1 \qquad\text{or}\qquad N+1\ge s(2B+2).
 $$
 
-For $a\ge2$ this counts the samples in the shortest residue class. The gap forces each class to be an arithmetic progression under the count, and a nonconstant integer progression in $[-B,B]$ has at most $2B+1$ terms. If the count fails, put $c_{s-1+sj}=j-B$ on the last class and zero elsewhere. The first stride difference is nonzero, but all higher ones vanish. The large-$N/s$ condition matters for sufficiency. At $N=5$, $s=1$, $a=3$, $B=2$, $\rho=2/5$, the sequence $(1,-1,-2,-2,-1,1)$ meets the count and has zero third differences.
+For $a\ge2$ this counts the samples in the shortest residue class. The gap forces each class to be an arithmetic progression under the count, and a nonconstant integer progression in $[-B,B]$ has at most $2B+1$ terms. If the count fails, put $c_{s-1+sj}=j-B$ on the last class and zero elsewhere. The first stride difference is nonzero, but all higher ones vanish. Sufficiency requires $N/s$ to be large. At $N=5$, $s=1$, $a=3$, $B=2$, $\rho=2/5$, the sequence $(1,-1,-2,-2,-1,1)$ meets the count and has zero third differences.
 
 The proof first obtains a finite recurrence from divisibility at nearby strides. In the other direction, Newton interpolation and the degree gap bound the degree on each residue class. For integer sequences, sufficiency also holds for complex recurrence symbols dividing $(X^s-1)^a$, with the same length condition on $sa$.
 
