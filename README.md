@@ -55,6 +55,8 @@ The Lean code and registration files are licensed under [Apache 2.0](LICENSE). T
 
 ## Checking the proofs
 
+The Lean 4 proofs of the degree gap and the sharp periodicity threshold assume no unproved external theorems. The [axiom checks](checks/Audit.lean) show that each proof uses at most the three standard axioms `propext`, `Classical.choice` and `Quot.sound`.
+
 The project pins Lean 4.35.0 and Mathlib at revision 56a005855ea17e0b0958f73ec801ae140b0a1679. With Elan installed, run the following commands in the project root. The cache step retrieves prebuilt Mathlib dependencies.
 
 ~~~sh
@@ -63,7 +65,7 @@ lake build
 lake env lean -DwarningAsError=true checks/Audit.lean
 ~~~
 
-The final command prints the types, axiom dependencies and bodies of all explicit declarations in the proof library. The proofs use at most propositional extensionality, classical choice and quotient soundness.
+The final command prints the types, axiom dependencies and bodies of all explicit declarations in the proof library.
 
 ## Comparing the statements with the proofs
 
