@@ -6,6 +6,8 @@ The polynomials $X$ and $\binom{X}{N-1}$ both take integer values between $0$ an
 
 [Read the paper (PDF)](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Lean entry point](PolynomialDegreeGaps.lean) · [Project repository](https://github.com/ixixi/polynomial-degree-gaps)
 
+**Lean 4 formalization.** Every theorem, lemma and corollary in this paper has a Lean proof under its stated hypotheses. The proofs assume no unproved external theorems. The [axiom checks](checks/Audit.lean) report no transitive axiom dependencies beyond `propext`, `Classical.choice` and `Quot.sound`.
+
 ## How wide is the gap?
 
 Fix $M>0$ and $\gamma\ge0$. Let $P$ be a nonzero complex polynomial of degree $k\le N$ with integer samples of absolute value at most $MN^\gamma$ at $0,\ldots,N$. No conditions are imposed outside the sample interval. With $g=\lfloor\gamma\rfloor$, Corollary 1.2 gives, for all sufficiently large $N$,
@@ -54,8 +56,6 @@ YURI ODAGIRI · Preprint · December 26, 2026
 The Lean code and registration files are licensed under [Apache 2.0](LICENSE). The preprint and its TeX source remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Checking the proofs
-
-The Lean 4 proofs of the degree gap and the sharp periodicity threshold assume no unproved external theorems. The [axiom checks](checks/Audit.lean) show that each proof uses at most the three standard axioms `propext`, `Classical.choice` and `Quot.sound`.
 
 The project pins Lean 4.35.0 and Mathlib at revision 56a005855ea17e0b0958f73ec801ae140b0a1679. With Elan installed, run the following commands in the project root. The cache step retrieves prebuilt Mathlib dependencies.
 
